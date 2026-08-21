@@ -1,0 +1,9 @@
+Name	Sales
+Alice	25000
+Bob	30000
+Carol	30001
+David	45000
+Eve	50000
+Frank	50001
+Grace	75000
+Henry	12000

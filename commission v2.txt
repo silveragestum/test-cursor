@@ -1,0 +1,9 @@
+Name	Sales	Commission
+Alice	25000	250
+Bob	30000	300
+Carol	30001	600.02
+David	45000	900
+Eve	50000	1000
+Frank	50001	1500.03
+Grace	75000	2250
+Henry	12000	120
