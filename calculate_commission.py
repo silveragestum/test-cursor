@@ -19,28 +19,50 @@ def format_amount(value: float) -> str:
     return f"{value:.2f}"
 
 
-def main() -> None:
-    with open(INPUT_FILE, encoding="utf-8") as infile:
-        lines = [line.rstrip("\n") for line in infile if line.strip()]
-
+def calculate_commissions(text: str) -> tuple[list[dict[str, str]], str]:
+    """Parse Name/Sales text and return table rows plus output file contents."""
+    lines = [line.rstrip("\n") for line in text.splitlines() if line.strip()]
     if not lines:
-        raise SystemExit(f"{INPUT_FILE} is empty")
+        raise ValueError("The file is empty.")
 
     header = lines[0].split()
     if len(header) < 2 or header[0].lower() != "name" or header[1].lower() != "sales":
-        raise SystemExit(f"{INPUT_FILE} must start with columns Name and Sales")
+        raise ValueError("The file must start with columns Name and Sales.")
 
+    rows: list[dict[str, str]] = []
     output_lines = ["Name\tSales\tCommission"]
     for line in lines[1:]:
-        name, sales_text = line.split(None, 1)
-        sales = float(sales_text)
+        parts = line.split(None, 1)
+        if len(parts) < 2:
+            raise ValueError(f"Each data row needs a name and sales amount: {line!r}")
+        name, sales_text = parts
+        try:
+            sales = float(sales_text)
+        except ValueError as exc:
+            raise ValueError(f"Invalid sales amount for {name}: {sales_text!r}") from exc
         commission = sales * commission_rate(sales)
-        output_lines.append(
-            f"{name}\t{format_amount(sales)}\t{format_amount(commission)}"
-        )
+        row = {
+            "Name": name,
+            "Sales": format_amount(sales),
+            "Commission": format_amount(commission),
+        }
+        rows.append(row)
+        output_lines.append(f"{row['Name']}\t{row['Sales']}\t{row['Commission']}")
+
+    return rows, "\n".join(output_lines) + "\n"
+
+
+def main() -> None:
+    with open(INPUT_FILE, encoding="utf-8") as infile:
+        text = infile.read()
+
+    try:
+        _rows, output = calculate_commissions(text)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as outfile:
-        outfile.write("\n".join(output_lines) + "\n")
+        outfile.write(output)
 
 
 if __name__ == "__main__":
